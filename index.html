@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Closet Atelier</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, with an editorial fashion finish
+   IDEA a stylist's fitting room: a dress form wearing today's look, with a fitting card of notes
+   PICTURE a live figure drawn to your body shape, dressed in the colours and cuts of the chosen outfit
+   COLOUR white ground, ink black, hot fuchsia accent, blush support field
+   TYPE Bodoni Moda display + DM Sans text
+   LAYOUT laptop: figure left in a blush field, outfit options right; phone: title, figure, options */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#141113,#f6eef2);--mute:light-dark(#6b5f66,#b9a9b2);--blush:light-dark(#fbe3ec,#2a1a22);--line:light-dark(#e8d6de,#3a2a32);--acc:light-dark(#d4106f,#ff5aa8);--card:light-dark(#ffffff,#1c171a);--skin:light-dark(#e9c9b5,#9c7a68)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bodoni Moda",Georgia,serif;font-weight:700;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:20px}
+p{margin:.4em 0}
+a{color:var(--acc)}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;padding:20px max(4vw,16px) 0}
+.sub{color:var(--mute);font-size:15px;max-width:60ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:16px max(4vw,16px);border-bottom:1px solid var(--line)}
+nav button{font:500 15px "DM Sans",sans-serif;background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:999px;padding:10px 20px;min-height:44px;font-weight:700;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=text],input[type=number],input[type=search]{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+input[type=color]{width:52px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:4px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.view{display:none}
+.view.on{display:block}
+.room{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.stage{background:var(--blush);padding:24px max(3vw,16px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.stage svg{width:100%;max-width:320px;height:auto;aspect-ratio:1/2;display:block}
+.tag{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+.panel{padding:24px max(3vw,16px)}
+.ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;align-items:end;margin:14px 0 18px}
+.looks{display:grid;gap:12px}
+.look{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card);cursor:pointer;text-align:left;width:100%}
+.look[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.look .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px}
+.dot{width:20px;height:20px;border-radius:50%;border:1px solid var(--line);flex:none;background-size:cover;background-position:center}
+.score{float:right;font:700 20px "Bodoni Moda",serif;color:var(--acc)}
+.notes{margin:0;padding-left:18px;font-size:15px}
+.notes li{margin:2px 0}
+.band{padding:24px max(4vw,16px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.item{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.sw{height:110px;background-size:cover;background-position:center}
+.item div.t{padding:10px 12px;font-size:14px}
+.item b{display:block;font-size:15px}
+.item button{margin:0 12px 12px;font-size:14px;min-height:36px;padding:4px 12px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;align-items:end;background:var(--blush);padding:16px;border-radius:14px;margin:14px 0 20px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:24px}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.big{font:700 clamp(30px,4vw,40px) "Bodoni Moda",serif;color:var(--acc);margin:8px 0}
+.q{margin:14px 0}
+.q p{font-weight:500;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.opts button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.shapes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+dl{columns:2 22em;column-gap:32px;margin:16px 0}
+dl div{break-inside:avoid;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{font:700 18px "Bodoni Moda",serif}
+dd{margin:2px 0 0;color:var(--mute);font-size:15px}
+.empty{color:var(--mute);padding:20px;border:1px dashed var(--line);border-radius:14px}
+.msg{font-size:14px;color:var(--mute)}
+footer{padding:20px max(4vw,16px) 32px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:760px){.room{grid-template-columns:minmax(0,1fr)}.stage svg{max-width:220px}}
+@media(prefers-reduced-motion:no-preference){.stage svg .g{transition:fill .35s ease}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Closet Atelier</h1>
+    <p class="sub">Style the clothes you own around your silhouette and your style personality.</p>
+  </div>
+  <span class="tag" id="who">Hourglass · Classic</span>
+</header>
+<nav role="tablist">
+  <button role="tab" data-v="room" aria-selected="true">Fitting room</button>
+  <button role="tab" data-v="closet" aria-selected="false">My closet</button>
+  <button role="tab" data-v="me" aria-selected="false">Shape &amp; personality</button>
+  <button role="tab" data-v="book" aria-selected="false">Lookbook</button>
+  <button role="tab" data-v="gloss" aria-selected="false">Style glossary</button>
+</nav>
+
+<section class="view on" id="v-room">
+  <div class="room">
+    <div class="stage">
+      <svg id="fig" viewBox="0 0 200 400" role="img" aria-label="Figure wearing the selected outfit"></svg>
+      <span class="tag" id="figcap">Selected look</span>
+    </div>
+    <div class="panel">
+      <h2>Today's looks from your closet</h2>
+      <div class="ctrls">
+        <div><label for="occ">Occasion</label><select id="occ"><option value="1">Weekend</option><option value="2" selected>Work</option><option value="2.5">Date night</option><option value="3">Event</option></select></div>
+        <div><label for="wx">Weather</label><select id="wx"><option value="cold">Cold</option><option value="mild" selected>Mild</option><option value="warm">Warm</option></select></div>
+        <div><button class="btn" id="shuf" style="width:100%">Shuffle looks</button></div>
+      </div>
+      <div class="looks" id="looks"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view band" id="v-closet">
+  <h2>My closet</h2>
+  <p class="sub">Add each piece with its colour and cut. The cut is what lets the stylist match it to your silhouette.</p>
+  <form class="form" id="add">
+    <div><label for="f-name">Piece</label><input type="text" id="f-name" placeholder="Ivory silk blouse" required></div>
+    <div><label for="f-cat">Category</label><select id="f-cat"></select></div>
+    <div><label for="f-cut">Cut</label><select id="f-cut"></select></div>
+    <div><label for="f-form">Dress code</label><select id="f-form"><option value="1">Casual</option><option value="2" selected>Smart</option><option value="3">Dressy</option></select></div>
+    <div style="display:flex;gap:10px;align-items:end"><div><label for="f-col">Colour</label><input type="color" id="f-col" value="#1d1d1f"></div><div style="flex:1"><label for="f-pic">Photo (optional)</label><input type="file" id="f-pic" accept="image/*"></div></div>
+    <div><button class="btn" type="submit" style="width:100%">Add to closet</button></div>
+  </form>
+  <p class="msg" id="cmsg">The closet opens with sample pieces so you can try it; remove them as you add your own.</p>
+  <div class="grid" id="items"></div>
+</section>
+
+<section class="view band" id="v-me">
+  <div class="two">
+    <div class="box">
+      <h2>Your silhouette</h2>
+      <p class="sub">Measure in inches or centimetres, all in the same unit. The comparison of shoulders, waist and hips gives your shape.</p>
+      <div class="ctrls">
+        <div><label for="m-s">Bust / shoulders</label><input type="number" id="m-s" value="36"></div>
+        <div><label for="m-w">Waist</label><input type="number" id="m-w" value="27"></div>
+        <div><label for="m-h">Hips</label><input type="number" id="m-h" value="37"></div>
+      </div>
+      <button class="btn" id="calc">Find my shape</button>
+      <div class="shapes" id="shapes"></div>
+      <div class="big" id="shape-name"></div>
+      <p id="shape-tip"></p>
+    </div>
+    <div class="box">
+      <h2>Your style personality</h2>
+      <p class="sub">Pick the answer that feels most like you.</p>
+      <div id="quiz"></div>
+      <div class="big" id="pers-name"></div>
+      <p id="pers-tip"></p>
+    </div>
+  </div>
+</section>
+
+<section class="view band" id="v-book">
+  <h2>Lookbook</h2>
+  <p class="sub">Looks you saved from the fitting room.</p>
+  <div class="looks" id="book" style="margin-top:16px"></div>
+</section>
+
+<section class="view band" id="v-gloss">
+  <h2>Style glossary</h2>
+  <div style="max-width:420px;margin-top:12px"><label for="gq">Search terms</label><input type="search" id="gq" placeholder="peplum, monochrome…"></div>
+  <dl id="gl"></dl>
+</section>
+
+<footer>Concepts inspired by stylist Nikko Smith's body-type and style-personality approach (<a href="https://saynikko.com/">saynikko.com</a>). Independent app, not affiliated. Your closet is saved in this browser only.</footer>
+
+<script>
+{
+const CATS={top:["fitted","wrap","v-neck","structured","peplum","flowy","cropped","oversized"],bottom:["wide-leg","straight","a-line","pencil","flare","pleated","skinny"],dress:["wrap","a-line","bodycon","slip","shirt"],layer:["longline","structured","cropped","oversized"],shoes:["heel","flat","boot","sneaker"],accessory:["belt","bag","jewelry","scarf"]};
+const SHAPES={
+ hourglass:{n:"Hourglass",w:[46,30,48],good:["fitted","wrap","v-neck","pencil","flare","bodycon","belt","a-line"],bad:["oversized","shirt"],tip:"Shoulders and hips balance with a defined waist. Follow your curves: wrap tops, belts, high-rise pencil and flare shapes. Boxy pieces hide your best line.",tone:0},
+ pear:{n:"Pear",w:[38,30,52],good:["structured","peplum","v-neck","a-line","wide-leg","flare","boat","cropped"],bad:["skinny","pencil","bodycon"],tip:"Hips are wider than shoulders. Add interest up top with structured shoulders and lighter or brighter tops; keep bottoms darker with A-line or wide-leg lines that skim.",tone:1},
+ inverted:{n:"Inverted triangle",w:[54,34,40],good:["v-neck","wrap","flowy","wide-leg","flare","a-line","pleated"],bad:["structured","oversized"],tip:"Shoulders lead. Soften the top with V-necks and drape, and add volume below: wide-leg, flare, pleats and brighter bottoms.",tone:-1},
+ rectangle:{n:"Rectangle",w:[44,40,44],good:["peplum","wrap","belt","cropped","flare","a-line","pleated","structured"],bad:["bodycon","shirt"],tip:"Shoulders, waist and hips run close. Create curves: peplums, belts at the waist, cropped jackets and skirts with movement.",tone:0},
+ apple:{n:"Round (apple)",w:[46,48,44],good:["wrap","v-neck","flowy","longline","straight","wide-leg","a-line"],bad:["cropped","bodycon","belt"],tip:"Fullness sits at the middle. Long vertical lines, V-necks, wrap fronts and longline layers draw the eye up and down; straight and wide-leg trousers balance the frame.",tone:0}};
+const PERS={
+ Classic:{good:["structured","straight","pencil","fitted","shirt","longline","heel","bag"],c:"neutral",tip:"Tailored, timeless, polished. Neutrals, clean lines and one quality accent."},
+ Romantic:{good:["wrap","flowy","a-line","slip","peplum","jewelry","heel","scarf"],c:"soft",tip:"Soft, feminine, detailed. Drape, gentle colour and pretty finishing touches."},
+ Dramatic:{good:["structured","bodycon","wide-leg","oversized","longline","heel","belt"],c:"contrast",tip:"Bold, sharp, high contrast. Strong shoulders, long lines, black against bright."},
+ Natural:{good:["flowy","straight","wide-leg","oversized","flat","sneaker","shirt","scarf"],c:"earthy",tip:"Relaxed, easy, comfortable. Natural fabrics, earth tones, nothing fussy."},
+ Edgy:{good:["oversized","skinny","structured","boot","cropped","bodycon","jewelry"],c:"dark",tip:"Cool, rebellious, unexpected. Black, leather, boots and one sharp contrast."},
+ Creative:{good:["oversized","pleated","flare","cropped","scarf","jewelry","a-line"],c:"bold",tip:"Expressive and playful. Colour, mixing and pieces with a story."}};
+const QUIZ=[
+ ["Your dream Saturday outfit is…",["A crisp shirt and tailored trousers","A floaty dress with delicate jewelry","All black with a strong shoulder","Soft knit, relaxed jeans, sneakers","Leather jacket, boots, ripped denim","Clashing prints and a statement bag"]],
+ ["Pick a colour story",["Navy, camel, ivory","Blush, lavender, cream","Black, white, scarlet","Olive, rust, sand","Charcoal, black, silver","Cobalt, orange, chartreuse"]],
+ ["Shopping, you reach for…",["A perfect blazer","Something with lace or ruffles","Anything that makes an entrance","Whatever feels comfortable","Something nobody else has","Vintage finds"]],
+ ["People describe your style as…",["Polished","Pretty","Striking","Effortless","Cool","Artistic"]]];
+const PK=Object.keys(PERS);
+const GLOSS=[["A-line","Narrow at the top and flaring gently to the hem, like a capital A. Flatters almost every shape."],["Bias cut","Fabric cut diagonally to the grain so it drapes and clings softly; common in slip dresses."],["Bodycon","Close-fitting, stretchy and figure-hugging from top to hem."],["Boat neck","A wide, shallow neckline running nearly shoulder to shoulder; widens the upper body."],["Capsule wardrobe","A small set of pieces that all mix with one another."],["Colour blocking","Wearing large solid fields of different colours together."],["Column of colour","One colour, or close tones, from neck to hem to lengthen the body."],["Cropped","Cut short: a top ending above the waist or trousers above the ankle."],["Drape","How a fabric falls and folds on the body."],["Empire waist","A seam just under the bust, skirt falling from there."],["Flare","Fitted through the hip and knee, widening below; balances wider shoulders."],["Half tuck","Tucking just the front of a top to mark the waist without bulk."],["High rise","A waistband at or above the natural waist; lengthens the legs."],["Longline","Extra length in a top, vest or coat, usually to the hip or thigh; adds a vertical line."],["Monochrome","Head-to-toe outfit in one colour family, often mixing textures."],["Neutral","Black, white, grey, navy, camel, ivory and denim: colours that pair with anything."],["Oversized","Cut deliberately larger than the body for a relaxed volume."],["Peplum","A short flared ruffle at the waist of a top or jacket; creates curves."],["Pencil skirt","A slim, straight skirt to the knee that follows the hips."],["Proportion","The balance between the volumes of the top and bottom halves of an outfit."],["Silhouette","The overall outline an outfit or body makes."],["Slip dress","A bias-cut dress with thin straps, inspired by lingerie."],["Statement piece","The one bold item that leads an outfit; keep the rest quiet."],["Structured","Holds its own shape with tailoring, padding or stiff fabric."],["Tonal dressing","Several shades of one colour worn together."],["Third piece","A jacket, vest or cardigan that finishes an outfit of top and bottom."],["V-neck","A neckline in a V; lengthens the neck and draws the eye vertically."],["Wide-leg","Trousers loose from hip to hem; balance broad shoulders and lengthen legs with heels."],["Wrap","Fabric crossing over the front and tying at the waist; defines the waist."]];
+const SAMPLE=[["White fitted tee","top","fitted",1,"#f4f2ee"],["Ivory silk blouse","top","wrap",2,"#efe6d8"],["Black structured top","top","structured",2,"#1b1b1d"],["Fuchsia v-neck knit","top","v-neck",2,"#c81d77"],["Blush peplum top","top","peplum",3,"#f1b8c8"],["Dark wash jeans","bottom","straight",1,"#24324d"],["Camel wide-leg trousers","bottom","wide-leg",2,"#b88a5a"],["Black pencil skirt","bottom","pencil",3,"#141414"],["Olive pleated midi","bottom","pleated",2,"#5d6b3a"],["Emerald wrap dress","dress","wrap",3,"#0f6b4f"],["Black slip dress","dress","slip",3,"#111111"],["Camel longline coat","layer","longline",2,"#c29a6b"],["Black leather jacket","layer","cropped",1,"#1e1e1e"],["Nude pumps","shoes","heel",3,"#d8b096"],["White sneakers","shoes","sneaker",1,"#f2f2f2"],["Black ankle boots","shoes","boot",2,"#1a1a1a"],["Gold hoops","accessory","jewelry",2,"#c9a24a"],["Cognac belt","accessory","belt",2,"#8a4b23"]].map((a,i)=>({id:"s"+i,name:a[0],cat:a[1],cut:a[2],form:a[3],col:a[4],sample:true}));
+
+const load=(k,d)=>{try{const v=localStorage.getItem("atelier-"+k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem("atelier-"+k,JSON.stringify(v));return true}catch(e){return false}};
+const S={items:load("items",SAMPLE),shape:load("shape","hourglass"),answers:load("answers",[0,0,0,0]),book:load("book",[]),looks:[],pick:0,seed:1};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pers=()=>{const t={};S.answers.forEach(a=>t[PK[a]]=(t[PK[a]]||0)+1);return PK.reduce((b,k)=>(t[k]||0)>(t[b]||0)?k:b,PK[S.answers[0]])};
+
+function hsl(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;if(d){s=d/(1-Math.abs(2*l-1));h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h=(h*60+360)%360}return{h,s,l}}
+const neutral=c=>{const x=hsl(c);return x.s<.22||x.l<.13||x.l>.92||(x.h>20&&x.h<45&&x.s<.5)||(x.h>205&&x.h<235&&x.l<.32)};
+
+function score(o,occ,wx,rnd){
+  const sh=SHAPES[S.shape],p=PERS[pers()],ps=o.filter(Boolean),notes=[];let sc=38;
+  const fd=ps.reduce((a,i)=>a+Math.abs(i.form-occ),0)/ps.length;sc-=fd*14;
+  if(fd<.5)notes.push("Dress code sits right for the occasion.");else if(fd>1)notes.push("Mixes dress codes; lean into it as high-low styling.");
+  let g=0,b=0;ps.forEach(i=>{if(sh.good.includes(i.cut)){g++;sc+=6}if(sh.bad.includes(i.cut)){b++;sc-=9}});
+  const gi=ps.find(i=>sh.good.includes(i.cut));if(gi)notes.push(`The ${gi.cut} ${gi.cat==="accessory"?"":"cut of the "}${gi.name.toLowerCase()} works with your ${sh.n.toLowerCase()} shape.`);
+  const bi=ps.find(i=>sh.bad.includes(i.cut));if(bi)notes.push(`Watch the ${bi.cut} ${bi.name.toLowerCase()}: ${S.shape==="apple"?"add a long open layer over it":"balance it with a belt or a half tuck"}.`);
+  ps.forEach(i=>{if(p.good.includes(i.cut))sc+=4});
+  const cols=ps.filter(i=>i.cat!=="accessory").map(i=>i.col),bright=cols.filter(c=>!neutral(c)).map(hsl);
+  if(bright.length===0)notes.push("All neutrals: add one colour accent or a texture change for depth.");
+  else if(bright.length===1){sc+=8;notes.push("One colour against neutrals: a clean, easy palette.")}
+  else{const d=Math.abs(bright[0].h-bright[1].h),dd=Math.min(d,360-d);if(dd<40){sc+=6;notes.push("Neighbouring hues make a tonal, harmonious story.")}else if(dd>140){sc+=p.c==="bold"||p.c==="contrast"?10:2;notes.push("Complementary colours: confident and eye-catching.")}else sc-=8;if(bright.length>2)sc-=6}
+  const L=cols.map(c=>hsl(c).l),con=Math.max(...L)-Math.min(...L);
+  if(p.c==="contrast"&&con>.6)sc+=8;if(p.c==="soft"&&con<.5)sc+=6;if(p.c==="dark"&&L.filter(l=>l<.2).length>=2)sc+=8;if(p.c==="neutral"&&bright.length<=1)sc+=6;
+  if(p.c==="earthy"&&bright.every(x=>x.h<90||x.h>330))sc+=5;if(p.c==="bold"&&bright.length>=1)sc+=6;
+  const top=o[0],bot=o[1];if(top&&bot&&sh.tone){const d=hsl(top.col).l-hsl(bot.col).l;if(d*sh.tone>.15){sc+=7;notes.push(sh.tone>0?"Lighter on top, darker below balances your hips.":"Darker on top, lighter below balances your shoulders.")}}
+  if(!top&&o[4]&&o[4].col===o[2]?.col)notes.push("Matching shoes extend the line.");
+  if(wx==="cold"&&!o[3])sc-=25;if(wx==="warm"&&o[3])sc-=12;if(o[3]&&o[3].cut==="longline"&&(S.shape==="apple"||S.shape==="pear"))notes.push("The longline layer adds a long vertical line.");
+  if(o[5]&&o[5].cut==="belt"&&sh.good.includes("belt"))notes.push("The belt defines your waist.");
+  notes.push(p.tip.split(".")[0]+" fits your "+pers()+" personality.");
+  return {sc:Math.max(0,Math.min(100,Math.round(sc+rnd()*10))),notes:notes.slice(0,4)};
+}
+function generate(){
+  const by=c=>S.items.filter(i=>i.cat===c),occ=+$("occ").value,wx=$("wx").value;
+  let s=S.seed;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  const cores=[];by("top").forEach(t=>by("bottom").forEach(b=>cores.push([t,b,null])));by("dress").forEach(d=>cores.push([null,null,d]));
+  const shoes=by("shoes").length?by("shoes"):[null],layers=[null,...by("layer")],acc=[null,...by("accessory")],out=[];
+  cores.forEach(c=>shoes.forEach(sh=>layers.forEach(l=>acc.forEach(a=>{const o=[c[0],c[1],c[2],l,sh,a];out.push({o,...score(o,occ,wx,rnd)})}))));
+  out.sort((a,b)=>b.sc-a.sc);const used=new Set(),pick=[];
+  for(const x of out){const k=x.o.slice(0,3).map(i=>i&&i.id).join();const t=x.o[0]?.id,b=x.o[1]?.id;if(used.has(k)||(t&&used.has(t))||(b&&used.has(b)&&pick.length<2))continue;used.add(k);if(t)used.add(t);if(b)used.add(b);pick.push(x);if(pick.length===3)break}
+  S.looks=pick;S.pick=0;renderLooks();
+}
+const chip=i=>`<span class="chip"><span class="dot" style="${i.pic?`background-image:url(${i.pic})`:`background:${esc(i.col)}`}"></span>${esc(i.name)}</span>`;
+function lookCard(x,n,saved){
+  const ps=x.o.filter(Boolean);
+  return `<div class="look" ${saved?"":`role="button" tabindex="0" aria-pressed="${n===S.pick}"`} data-n="${n}"><span class="score">${x.sc}</span><h3>${saved?esc(x.title):"Look "+(n+1)}</h3><div class="row">${ps.map(chip).join("")}</div><ul class="notes">${x.notes.map(t=>`<li>${esc(t)}</li>`).join("")}</ul><div class="row">${saved?`<button class="ghost" data-del="${n}">Remove</button>`:`<button class="ghost" data-save="${n}">Save to lookbook</button>`}</div></div>`;
+}
+function renderLooks(){
+  $("looks").innerHTML=S.looks.length?S.looks.map((x,n)=>lookCard(x,n)).join(""):`<div class="empty">Add at least one top and bottom, or a dress, to your closet to see looks.</div>`;
+  drawFig(S.looks[S.pick]);
+}
+function drawFig(x){
+  const [sw,ww,hw]=SHAPES[S.shape].w,c=100,o=x?x.o:[],[top,bot,dress,layer,shoe,acc]=o;
+  const yS=92,yB=122,yW=170,yH=214,yK=300,yA=372;
+  const P=(pts,f,extra="")=>`<path class="g" d="M${pts.map(p=>p.join(" ")).join(" L")} Z" fill="${esc(f)}" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1" ${extra}/>`;
+  const body=`<g fill="var(--skin)"><ellipse cx="${c}" cy="52" rx="20" ry="25"/><rect x="${c-7}" y="72" width="14" height="22"/>${P([[c-sw,yS],[c+sw,yS],[c+ww,yW],[c+hw,yH],[c+16,yA],[c+6,yA],[c,yH+20],[c-6,yA],[c-16,yA],[c-hw,yH],[c-ww,yW]],"var(--skin)")}<path d="M${c-sw} ${yS} L${c-sw-10} ${yW+30}" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/><path d="M${c+sw} ${yS} L${c+sw+10} ${yW+30}" stroke="var(--skin)" stroke-width="12" stroke-linecap="round"/></g>`;
+  let g="";
+  const flare={"wide-leg":[16,30],straight:[6,16],skinny:[2,10],flare:[10,34],"a-line":[18,0],pencil:[-4,0],pleated:[22,0]};
+  if(bot){const f=flare[bot.cut]||[8,16],skirt=!f[1],hem=skirt?yK+6:yA-4;
+    g+=skirt?P([[c-ww-2,yW],[c+ww+2,yW],[c+hw+2,yH],[c+hw+f[0],hem],[c-hw-f[0],hem],[c-hw-2,yH]],bot.col):P([[c-ww-2,yW],[c+ww+2,yW],[c+hw+2,yH],[c+f[1]+4,hem],[c+3,hem],[c,yH+22],[c-3,hem],[c-f[1]-4,hem],[c-hw-2,yH]],bot.col)}
+  if(dress){const w=dress.cut==="bodycon"||dress.cut==="slip"?4:dress.cut==="a-line"?26:14;g+=P([[c-sw+(dress.cut==="slip"?6:0),yS+4],[c+sw-(dress.cut==="slip"?6:0),yS+4],[c+ww+1,yW],[c+hw+2,yH],[c+hw+w,yK+18],[c-hw-w,yK+18],[c-hw-2,yH],[c-ww-1,yW]],dress.col);if(dress.cut==="wrap")g+=`<path d="M${c-sw+8} ${yS+4} L${c+ww} ${yW}" stroke="var(--ink)" stroke-opacity=".4" fill="none"/>`}
+  if(top){const len={cropped:yW-14,oversized:yH+8,peplum:yW+22,flowy:yH-6}[top.cut]||yW+10,wd=top.cut==="oversized"?10:top.cut==="flowy"?6:2,pep=top.cut==="peplum"?14:0;
+    g+=P([[c-sw-2,yS],[c+sw+2,yS],[c+ww+wd,yW-4],[c+ww+wd+pep,len],[c-ww-wd-pep,len],[c-ww-wd,yW-4]],top.col);
+    g+=`<path d="M${c-sw-2} ${yS} L${c-sw-10} ${yB+8} L${c-sw+2} ${yB+12} Z M${c+sw+2} ${yS} L${c+sw+10} ${yB+8} L${c+sw-2} ${yB+12} Z" fill="${esc(top.col)}" class="g"/>`;
+    if(top.cut==="v-neck"||top.cut==="wrap")g+=`<path d="M${c-10} ${yS} L${c} ${yS+24} L${c+10} ${yS}" fill="var(--skin)"/>`}
+  if(acc&&acc.cut==="belt")g+=`<rect x="${c-ww-3}" y="${yW-6}" width="${2*ww+6}" height="8" fill="${esc(acc.col)}" class="g"/>`;
+  if(acc&&acc.cut==="jewelry")g+=`<circle cx="${c-21}" cy="62" r="4" fill="none" stroke="${esc(acc.col)}" stroke-width="2"/><circle cx="${c+21}" cy="62" r="4" fill="none" stroke="${esc(acc.col)}" stroke-width="2"/>`;
+  if(layer){const len=layer.cut==="longline"?yK+30:layer.cut==="cropped"?yW-6:yH+10,ex=layer.cut==="oversized"?14:6;
+    g+=P([[c-sw-ex,yS-2],[c-12,yS-2],[c-ww+4,len],[c-hw-ex,len]],layer.col)+P([[c+sw+ex,yS-2],[c+12,yS-2],[c+ww-4,len],[c+hw+ex,len]],layer.col);
+    g+=`<path d="M${c-sw-ex} ${yS-2} L${c-sw-ex-12} ${yW+26} L${c-sw-ex+2} ${yW+28} Z M${c+sw+ex} ${yS-2} L${c+sw+ex+12} ${yW+26} L${c+sw+ex-2} ${yW+28} Z" fill="${esc(layer.col)}" class="g" stroke="var(--ink)" stroke-opacity=".35"/>`}
+  if(shoe){const h=shoe.cut==="boot"?16:shoe.cut==="heel"?6:7;g+=`<g class="g" fill="${esc(shoe.col)}" stroke="var(--ink)" stroke-opacity=".4"><rect x="${c-22}" y="${yA-h}" width="18" height="${h+6}" rx="4"/><rect x="${c+4}" y="${yA-h}" width="18" height="${h+6}" rx="4"/></g>`}
+  if(acc&&acc.cut==="bag")g+=`<rect x="${c+sw+4}" y="${yW+14}" width="26" height="20" rx="4" fill="${esc(acc.col)}" class="g"/>`;
+  if(acc&&acc.cut==="scarf")g+=`<path d="M${c-14} 80 Q${c} 96 ${c+14} 80 L${c+10} 130 L${c+2} 130 Z" fill="${esc(acc.col)}" class="g"/>`;
+  $("fig").innerHTML=`<ellipse cx="100" cy="384" rx="70" ry="8" fill="var(--ink)" opacity=".08"/>`+body+g;
+  $("figcap").textContent=x?`Look ${S.pick+1} · ${x.sc} / 100`:"Add pieces to dress the figure";
+  $("who").textContent=`${SHAPES[S.shape].n} · ${pers()}`;
+}
+
+function renderCloset(){
+  $("items").innerHTML=S.items.map(i=>`<div class="item"><div class="sw" style="${i.pic?`background-image:url(${i.pic})`:`background:${esc(i.col)}`}"></div><div class="t"><b>${esc(i.name)}</b>${esc(i.cat)} · ${esc(i.cut)} · ${["","casual","smart","dressy"][i.form]}${i.sample?" · sample":""}</div><button class="ghost" data-rm="${esc(i.id)}">Remove</button></div>`).join("")||`<div class="empty">Your closet is empty. Add your first piece above.</div>`;
+}
+function setCuts(){$("f-cut").innerHTML=CATS[$("f-cat").value].map(c=>`<option>${c}</option>`).join("")}
+$("f-cat").innerHTML=Object.keys(CATS).map(c=>`<option value="${c}">${c[0].toUpperCase()+c.slice(1)}</option>`).join("");setCuts();
+$("f-cat").onchange=setCuts;
+function shrink(file){return new Promise(res=>{if(!file)return res(null);const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,240/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);res(cv.toDataURL("image/jpeg",.75))};im.onerror=()=>res(null);im.src=r.result};r.readAsDataURL(file)})}
+$("add").onsubmit=async e=>{e.preventDefault();const pic=await shrink($("f-pic").files[0]);
+  S.items.unshift({id:"u"+Date.now(),name:$("f-name").value.trim()||"Untitled piece",cat:$("f-cat").value,cut:$("f-cut").value,form:+$("f-form").value,col:$("f-col").value,pic});
+  $("cmsg").textContent=save("items",S.items)?"Added. Your closet is saved in this browser.":"Added for this visit; this browser would not save it (storage full or blocked).";
+  e.target.reset();setCuts();renderCloset();generate()};
+$("items").onclick=e=>{const id=e.target.dataset.rm;if(!id)return;S.items=S.items.filter(i=>i.id!==id);save("items",S.items);renderCloset();generate()};
+
+function renderMe(){
+  $("shapes").innerHTML=Object.entries(SHAPES).map(([k,v])=>`<button class="ghost" data-sh="${k}" aria-pressed="${k===S.shape}" style="${k===S.shape?"background:var(--ink);color:var(--bg)":""}">${v.n}</button>`).join("");
+  $("shape-name").textContent=SHAPES[S.shape].n;$("shape-tip").textContent=SHAPES[S.shape].tip;
+  $("quiz").innerHTML=QUIZ.map((q,qi)=>`<div class="q"><p>${q[0]}</p><div class="opts">${q[1].map((a,ai)=>`<button data-q="${qi}" data-a="${ai}" aria-pressed="${S.answers[qi]===ai}">${a}</button>`).join("")}</div></div>`).join("");
+  const p=pers();$("pers-name").textContent=p;$("pers-tip").textContent=PERS[p].tip;
+}
+function setShape(k){S.shape=k;save("shape",k);renderMe();generate()}
+$("shapes").onclick=e=>{const k=e.target.dataset.sh;if(k)setShape(k)};
+$("calc").onclick=()=>{const s=+$("m-s").value,w=+$("m-w").value,h=+$("m-h").value;if(!s||!w||!h)return;
+  let k="rectangle";if(w>=s*.92&&w>=h*.92)k="apple";else if(h-s>=s*.05)k="pear";else if(s-h>=h*.05)k="inverted";else if((s-w)>=s*.22&&(h-w)>=h*.22)k="hourglass";setShape(k)};
+$("quiz").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;S.answers[+b.dataset.q]=+b.dataset.a;save("answers",S.answers);renderMe();generate()};
+
+$("looks").onclick=e=>{const sv=e.target.dataset.save;if(sv!==undefined){const x=S.looks[+sv];S.book.unshift({...x,title:`${$("occ").selectedOptions[0].text} · ${new Date().toLocaleDateString()}`});save("book",S.book);e.target.textContent="Saved";renderBook();return}
+  const l=e.target.closest(".look");if(l){S.pick=+l.dataset.n;renderLooks()}};
+$("looks").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("look")){e.preventDefault();e.target.click()}};
+function renderBook(){$("book").innerHTML=S.book.length?S.book.map((x,n)=>lookCard(x,n,true)).join(""):`<div class="empty">No saved looks yet. Save one from the fitting room.</div>`}
+$("book").onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){S.book.splice(+d,1);save("book",S.book);renderBook()}};
+
+function renderGloss(){const q=$("gq").value.toLowerCase();$("gl").innerHTML=GLOSS.filter(g=>(g[0]+g[1]).toLowerCase().includes(q)).map(g=>`<div><dt>${g[0]}</dt><dd>${g[1]}</dd></div>`).join("")||`<p class="empty">No term matches.</p>`}
+$("gq").oninput=renderGloss;
+$("occ").onchange=$("wx").onchange=generate;
+$("shuf").onclick=()=>{S.seed=Math.floor(Math.random()*1e6)+1;generate()};
+
+const tabs=[...document.querySelectorAll("nav button")];
+function show(v){tabs.forEach(t=>t.setAttribute("aria-selected",t.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));if(location.hash.slice(1)!==v)history.replaceState(null,"","#"+v)}
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.v));
+window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(tabs.some(t=>t.dataset.v===v))show(v)});
+const h0=location.hash.slice(1);if(tabs.some(t=>t.dataset.v===h0))show(h0);
+renderCloset();renderMe();renderBook();renderGloss();generate();
+}
+</script>
+</body>
+</html>
